@@ -1,56 +1,58 @@
 # godot-cpp template
-This repository serves as a quickstart template for GDExtension development with Godot 4.0+.
 
-## Contents
-* Preconfigured source files for C++ development of the GDExtension ([src/](./src/))
-* An empty Godot project in [project/](./project), to test the GDExtension
-* godot-cpp as a submodule (`godot-cpp/`)
-* GitHub Issues template ([.github/ISSUE_TEMPLATE.yml](./.github/ISSUE_TEMPLATE.yml))
-* GitHub CI/CD workflows to publish your library packages when creating a release ([.github/workflows/builds.yml](./.github/workflows/builds.yml))
-* An SConstruct file with various functions, such as boilerplate for [Adding documentation](https://docs.godotengine.org/en/stable/tutorials/scripting/cpp/gdextension_docs_system.html)
+Godot GDExtension 示例项目，使用 **C++23 + CMake + Ninja**。godot-cpp 位于 `third_party/godot-cpp/`，通过 Git submodule 管理，无需修改上游源码。
 
-## Usage - Template
+## 开发与构建
 
-To use this template, log in to GitHub and click the green "Use this template" button at the top of the repository page. This will let you create a copy of this repository with a clean git history.
+需要 CMake 3.25+、Ninja、Python 3，以及支持 C++23 的 Clang / GCC / MSVC。
+Windows 请在 MSVC Developer Shell 中运行。
 
-To get started with your new GDExtension, do the following:
+```sh
+git submodule update --init --recursive
+# 可选：进入 Nix 开发环境
+nix develop
 
-* clone your repository to your local computer
-* initialize the godot-cpp git submodule via `git submodule update --init`
-* change the name of the compiled library file inside the [SConstruct](./SConstruct) file by modifying the `libname` string.
-  * change the paths of the to be loaded library name inside the [project/bin/example.gdextension](./project/bin/example.gdextension) file, by replacing `EXTENSION-NAME` with the name you chose for `libname`.
-* change the `entry_symbol` string inside [project/bin/example.gdextension](./project/bin/example.gdextension) file.
-  * rename the `example_library_init` function in [src/register_types.cpp](./src/register_types.cpp) to the same name you chose for `entry_symbol`.
-* change the name of the `project/bin/example.gdextension` file
+cmake --preset debug
+cmake --build --preset debug
+# 或 just build
 
-Now, you can build the project with the following command:
-
-```shell
-scons
+godot --path project --editor
 ```
 
-If the build command worked, you can test it with the [project](./project) project. Import it into Godot, open it, and launch the main scene. You should see it print the following line in the console:
+Release 使用 `cmake --preset release` 和 `cmake --build --preset release`。
+可以通过 `--parallel 4` 控制并行度，或通过 `--target EXTENSION-NAME` 按目标构建。
+动态库直接输出到 `project/bin/<platform>/`，与 `project/bin/example.gdextension` 对应。
+在编辑器中运行 `example.tscn`（或执行 `godot --headless --path project example.tscn --quit-after 5`），输出 `Type: 24`。
 
+## 配置
+
+- `CMakePresets.json` 管理 Debug / Release，分别使用 `template_debug` / `template_release`。
+- 扩展和 godot-cpp 均强制使用 C++23，不启用编译器语言扩展。
+- 默认 Godot API 为 4.3；可传入 `-DGODOTCPP_API_VERSION=4.4` 等版本，同时同步 `.gdextension` 的最低兼容版本。
+- 重命名库：修改 `LIBNAME` 默认值，并同步修改 `.gdextension` 中的库路径。
+- 入口符号：`src/register_types.cpp` 与 `.gdextension` 的 `entry_symbol` 必须一致。
+- 可选裁剪构建：配置时传入 `-DGODOTCPP_BUILD_PROFILE="$PWD/build_profile.json"`；按实际使用的类调整 profile。
+- 私有配置可以写入不提交的 `CMakeUserPresets.json`。
+
+`build/debug/compile_commands.json` 可用于 clangd / clang-tidy，例如：
+
+```sh
+clangd --compile-commands-dir=build/debug
+clang-tidy -p build/debug src/example_class.cpp
 ```
-Type: 24
-```
 
-### Configuring an IDE
-You can develop your own extension with any text editor and by invoking scons on the command line, but if you want to work with an IDE (Integrated Development Environment), you can use a compilation database file called `compile_commands.json`. Most IDEs should automatically identify this file, and self-configure appropriately.
-To generate the database file, you can run one of the following commands in the project root directory:
-```shell
-# Generate compile_commands.json while compiling
-scons compiledb=yes
+CTest 已启用；添加 `tests/CMakeLists.txt` 后会自动纳入。当前尚无单元测试，
+`ctest --preset debug` 只是测试入口，不代表已有测试覆盖。
+Sanitizer 尚未配置，可后续通过独立 preset 引入。
 
-# Generate compile_commands.json without compiling
-scons compiledb=yes compile_commands.json
-```
+## CI
 
-## Usage - Actions
+`.github/workflows/ci.yml` 使用 CMake + Ninja 构建 Linux、Windows、macOS 的 Debug / Release，
+并上传动态库与 `.gdextension`。移动端、Web 和交叉编译需要额外的 SDK / toolchain，
+目前不在 CI 验证范围内；`.gdextension` 中保留了这些平台的路径配置。
 
-This repository comes with continuous integration (CI) through a GitHub action that tests building the GDExtension.
-It triggers automatically for each pushed change. You can find and edit it in [builds.yml](.github/workflows/ci.yml).
+项目只维护 CMake 工作流，不再维护 SCons 构建脚本。
 
-There is also a workflow ([make_build.yml](.github/workflows/make_build.yml)) that builds the GDExtension for all supported platforms that you can use to create releases.
-You can trigger this workflow manually from the `Actions` tab on GitHub.
-After it is complete, you can find the file `godot-cpp-template.zip` in the `Artifacts` section of the workflow run.
+## 许可证
+
+本项目采用 [MIT License](LICENSE.md)。`third_party/` 中的依赖保留各自的许可证和版权声明。

@@ -1,5 +1,5 @@
 {
-	"_": "This is an example build profile and not used by default. See the SConstruct file for more information.",
+	"_": "Optional example profile. Configure with -DGODOTCPP_BUILD_PROFILE=/absolute/path/to/build_profile.json.",
 	"type": "feature_profile",
 	"enabled_classes": [
 		"Node3D",
