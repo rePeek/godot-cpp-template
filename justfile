@@ -45,5 +45,5 @@ package preset="release": (build preset)
     rm -rf dist/addons
     cmake --install build/{{preset}} --prefix dist/addons/example
     cp {{addon}}/example.gdextension dist/addons/example/
-    python3 -m zipfile -c dist/example.zip dist/addons
+    cd dist && cmake -E tar cf example.zip --format=zip addons
     rm -rf dist/addons
