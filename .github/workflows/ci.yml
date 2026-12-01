@@ -30,11 +30,9 @@ jobs:
         run: cmake --build --preset ${{ matrix.preset }} --parallel 2
       - name: Test
         run: ctest --preset ${{ matrix.preset }}
+      - name: Deploy addon
+        run: cmake --install build/${{ matrix.preset }} --prefix project/addons/example
       - uses: actions/upload-artifact@v4
         with:
           name: gdextension-${{ matrix.os }}-${{ matrix.preset }}
-          path: |
-            project/bin/example.gdextension
-            project/bin/**/*.so
-            project/bin/**/*.dll
-            project/bin/**/*.dylib
+          path: project/addons/example/

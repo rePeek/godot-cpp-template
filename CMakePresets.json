@@ -9,8 +9,9 @@
       "binaryDir": "${sourceDir}/build/${presetName}",
       "cacheVariables": {
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "BUILD_TESTING": "ON",
         "GODOTCPP_API_VERSION": "4.3",
-        "BUILD_TESTING": "ON"
+        "GODOTCPP_BUILD_PROFILE": "${sourceDir}/build_profile.json"
       }
     },
     {

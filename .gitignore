@@ -2,9 +2,8 @@
 *.gen.*
 .godot/
 
-# Ignore library files but not the gdextension file
-/bin/**
-!project/bin/*.gdextension
+# Built libraries live next to the .gdextension descriptor; only the descriptor is tracked
+/project/addons/*/bin/
 
 # Ignore generated compile_commands.json
 compile_commands.json
@@ -45,7 +44,8 @@ compile_commands.json
 cmake-build*
 CMakeUserPresets.json
 /build/
-/project/bin/*/
+/dist/
+
 *.a
 *.dll
 *.dylib

@@ -1,9 +1,8 @@
 {
-	"_": "Optional example profile. Configure with -DGODOTCPP_BUILD_PROFILE=/absolute/path/to/build_profile.json.",
+	"_": "Build profile, wired in through CMakeLists.txt. Set -DGODOTCPP_BUILD_PROFILE= for the full API. Keep enabled_classes in sync with the classes src/ includes; base classes and the types in bound method signatures are added automatically. 'OS' must stay because godot-cpp's own src/core/print_string.cpp includes it unconditionally.",
 	"type": "feature_profile",
 	"enabled_classes": [
-		"Node3D",
-		"ImageTexture",
+		"RefCounted",
 		"OS"
 	]
 }
