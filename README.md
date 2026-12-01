@@ -24,12 +24,17 @@ Release 使用 `cmake --preset release` 和 `cmake --build --preset release`。
 构建产物只落在 `build/<preset>/` 下，CMake 不知道 Godot 工程的存在。要让 Godot 加载，再执行一次部署：
 
 ```sh
-just godot_deploy    # cmake --install build/debug --prefix project/addons/example
-just godot_run       # 部署 + 打开编辑器
-just godot_test      # 部署 + import + 跑集成测试脚本
+just godot_install          # 装 debug（cmake --install build/debug --prefix project/addons/example）
+just godot_install release  # 也支持装 release
+just godot_run              # 安装 + 打开编辑器
+just godot_test             # 安装 + import + 跑集成测试脚本
 ```
 
-`project/addons/example/` 只入库 `.gdextension`，`bin/` 被 gitignore；内容由 `cmake --install` 从 `build/` 拷入。库名里已含平台/目标/架构，所有平台共用一个 `bin/`。`just package` 打包成 `dist/example.zip`，路径为 `addons/example/...`，可直接解到任意 Godot 工程根目录。
+`project/addons/example/` 只入库 `.gdextension`，`bin/` 被 gitignore；内容由 `cmake --install` 从 `build/` 拷入。库名里已含平台/目标/架构，所有平台共用一个 `bin/`。
+
+`just package` 只打 **release**：它把 `build/release` 装进 `dist/addons/` 这个临时树（不碰 demo 工程的 debug 库），连同 `.gdextension` 压成 `dist/example.zip`，包内路径 `addons/example/...`，可直接解到任意 Godot 工程根目录。
+
+注意：只含 release 库的包**不能在编辑器或 debug 模板里加载**（Godot 拒绝用 release 库跑 debug 上下文），必须用 `--export-release` 导出的游戏验证；本地开发验证请用 `just godot_test`（debug 库）。
 在编辑器中运行 `example.tscn`（或执行 `godot --headless --path project example.tscn --quit-after 5`），输出 `Type: 24`。
 
 ## 配置
