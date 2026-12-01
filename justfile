@@ -39,11 +39,11 @@ godot_test preset="debug": (godot_import preset)
 godot_run preset="debug": (godot_install preset)
     godot --path project --editor
 
-# 发布包只含 release：装到 dist/ 的临时树，不带上 demo 工程里的 debug 库
+# 发布包只含 release：在 build/ 下装一棵临时树，dist/ 只留交付物
 [group('package')]
 package preset="release": (build preset)
-    rm -rf dist/addons
-    cmake --install build/{{preset}} --prefix dist/addons/example
-    cp {{addon}}/example.gdextension dist/addons/example/
-    cd dist && cmake -E tar cf example.zip --format=zip addons
-    rm -rf dist/addons
+    rm -rf build/package dist
+    cmake --install build/{{preset}} --prefix build/package/addons/example
+    cp {{addon}}/example.gdextension build/package/addons/example/
+    mkdir -p dist
+    cd build/package && cmake -E tar cf ../../dist/example.zip --format=zip addons
